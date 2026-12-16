@@ -34,6 +34,8 @@ create or replace function public.check_mini_granola_minimum()
 returns trigger language plpgsql security definer set search_path=public as $$
 declare v_order uuid; v_count integer; v_orders uuid[];
 begin
+  -- Admin-entered orders may use smaller quantities than the storefront minimum.
+  if public.is_admin() then return null; end if;
   if TG_TABLE_NAME='orders' then
     v_orders:=array[OLD.id,NEW.id];
   elsif TG_OP='INSERT' then
